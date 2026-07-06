@@ -1,4 +1,67 @@
-# ESP32 Firmware Template
+# stm32-dp-piezo
+
+Firmware para o produto **dp-piezo** (Diponto): MCU **STM32G030F6Px** (Cortex-M0+, TSSOP-20).
+
+Repositório criado a partir do [esp32-template](https://github.com/diponto/esp32-template.git), com GitHub Spec Kit e skills locais para Codex e Cursor.
+
+Hardware de referência: `hw-dp-piezo/04. Projeto/ST` (KiCad).
+
+## Estado do projeto
+
+| Item | Valor |
+|---|---|
+| Target | **STM32G030F6Px** |
+| SDK | STM32CubeG0 / HAL + `arm-none-eabi-gcc` (export CubeMX pendente) |
+| Hardware | `hw-dp-piezo/04. Projeto/ST` |
+| Constituição | v1.1.0 (driver piezo autónomo) |
+| Remoto | `git@github.com:gmeirelles-ops/stm32-dp-piezo.git` |
+| Firmware | Comportamento especificado; implementação pendente |
+
+Produto **"Ligou, Tocou"**: ao energizar, o firmware executa boot seguro (GPIO em 0 V,
+clock 64 MHz, TIM1 configurado mas desligado), soft-start de duty (5%→50%) e entra em
+super-loop com PWM complementar TIM1 a **40 kHz** / 50% duty na ponte H **RZ7899-MS**.
+Sem UART ou comunicação em v1.
+
+> **Nota:** este MCU **não usa ESP-IDF** (template Espressif). O scaffold segue o fluxo Spec Kit do template e prepara build STM32 via export STM32CubeMX em `sdk/stm32-dp-piezo/`. Enquanto o export não existir, o CMake compila um **stub de host** (`gcc`) para validar a árvore do projeto.
+
+## Build (stub de host)
+
+```bash
+cmake -B build -S .
+cmake --build build
+```
+
+Binário de dispositivo STM32 será gerado após export CubeMX e configuração de `STM32_CUBE_PATH` (ver `sdk/stm32-dp-piezo/README.md`).
+
+Não executar flash/erase sem autorização explícita (`AGENTS.md`).
+
+## Próximos passos (Spec Kit)
+
+1. ~~`/speckit.constitution`~~ — v1.1.0 ratificada (driver piezo autónomo, 40 kHz, soft-start)
+2. ~~`/speckit.specify`~~ — `specs/001-piezo-autonomous-driver/spec.md`
+3. ~~`/speckit.plan`~~ — `specs/001-piezo-autonomous-driver/plan.md`
+4. ~~`/speckit.tasks`~~ — `specs/001-piezo-autonomous-driver/tasks.md`
+5. ~~`/speckit.implement`~~ — código em `components/` e `main/` (pendente: CubeMX + validação hardware)
+6. Gerar projeto STM32CubeMX → `sdk/stm32-dp-piezo/` (ver checklist no README do SDK)
+
+## Estrutura prevista
+
+```text
+components/domain/       lógica de produto (vazio)
+components/drivers/      GPIO, ADC, piezo, etc. (vazio)
+components/platform/stm32g0/  init, tick, UART diag (vazio)
+main/                    ponto de entrada
+sdk/stm32-dp-piezo/      export STM32CubeMX + linker
+specs/                   artefatos Spec Kit (por feature)
+```
+
+## Guia do template (referência)
+
+O restante deste README documenta o fluxo genérico do [esp32-template](https://github.com/diponto/esp32-template.git). Para este repositório, substitua menções a `idf.py` e ESP-IDF por build STM32Cube (`make`/`cmake` + `arm-none-eabi-gcc`) quando aplicável.
+
+---
+
+# Guia do Template ESP32 (referência)
 
 Template para criar projetos ESP32-family com ESP-IDF, opção de ESP-ADF, GitHub Spec Kit e skills locais para Codex e Cursor.
 
@@ -6,359 +69,11 @@ A ideia deste template é simples: você conduz o projeto pelos comandos do Spec
 
 ## O Que Vem Pronto
 
-- `AGENTS.md`: regras de segurança, arquitetura, diagnóstico e validação para firmware ESP32.
-- `$esp-idf` e `/esp-idf`: skill local para ESP-IDF.
-- `$esp-adf` e `/esp-adf`: skill local para ESP-ADF/audio.
+- `AGENTS.md`: regras de segurança, arquitetura, diagnóstico e validação para firmware.
+- `$esp-idf` e `/esp-idf`: skill local para ESP-IDF (legado do template; não aplicável ao STM32G030).
 - `$speckit-*` no Codex e `/speckit-*` no Cursor: skills locais do GitHub Spec Kit.
 - `.specify/`: infraestrutura Spec Kit, constituição, templates e scripts.
 - `.agents/skills/`: skills para Codex.
 - `.cursor/skills/` e `.cursor/rules/`: skills e regras para Cursor.
 - Scripts Spec Kit para Linux/macOS/WSL/Git Bash e Windows PowerShell.
 - `.gitignore` e `.gitattributes` para um template portável entre Windows, Linux e macOS.
-
-## Responsabilidades
-
-Você faz:
-
-- descreve o objetivo;
-- responde perguntas de esclarecimento;
-- aprova decisões de requisito, hardware, protocolo e arquitetura;
-- pede commit/push quando quiser publicar.
-
-O agente no Codex ou Cursor faz:
-
-- lê `AGENTS.md`, constituição, spec, plano, tarefas e código;
-- executa comandos Git necessários;
-- cria ou altera arquivos;
-- roda scripts Spec Kit auxiliares;
-- roda `idf.py build` e `idf.py size` quando aplicável;
-- informa claramente quando algo não puder ser validado;
-- nunca roda `idf.py flash`, `idf.py erase_flash` ou operação destrutiva em hardware sem pedido explícito.
-
-## Criar Um Projeto A Partir Do Template
-
-Abra uma conversa no Codex ou no Cursor no diretório onde você quer trabalhar e diga:
-
-```text
-Crie um novo projeto a partir do template https://github.com/diponto/esp32-template.git.
-Nome do projeto: meu-firmware-esp32.
-Novo remoto: git@github.com:diponto/meu-firmware-esp32.git.
-Prepare para ESP-IDF, target esp32s3.
-Não implemente firmware ainda.
-```
-
-O agente deve:
-
-- clonar ou copiar o template;
-- configurar o remoto do novo projeto;
-- criar branch inicial;
-- verificar Spec Kit;
-- verificar ESP-IDF;
-- preparar ou orientar a estrutura mínima do projeto;
-- atualizar a constituição quando você aprovar;
-- commitar/pushar se você pedir.
-
-No Cursor, abra o repositório na IDE e use os mesmos pedidos em chat, trocando comandos `$speckit-*` por `/speckit-*`. O arquivo `.cursor/rules/specify-rules.mdc` aponta para `AGENTS.md`, então as mesmas regras de ESP32, segurança, arquitetura e validação continuam valendo.
-
-Se o projeto for de áudio, diga também:
-
-```text
-Este projeto usa ESP-ADF. Preparar o fluxo considerando codec, I2S, board config, pipeline de áudio e validação em hardware real.
-```
-
-## Preparar A Constituição Do Projeto
-
-Primeiro comando Spec Kit recomendado:
-
-```text
-$speckit-constitution
-```
-
-Informe as decisões iniciais. Exemplo:
-
-```text
-Este projeto usa ESP-IDF com target esp32s3, hardware customizado, Wi-Fi, MQTT/TLS, OTA e NVS. Deve manter compatibilidade com dispositivos provisionados. Pinagem, partição, NVS, tópicos MQTT, TLS e OTA só podem mudar com spec, plano e tarefas explícitos. Build obrigatório com idf.py build. Não fazer flash sem autorização.
-```
-
-Para áudio:
-
-```text
-Também usa ESP-ADF. Codec, I2S, sample rate, board config, pipeline e ordem dos elementos são contratos de hardware e não podem mudar sem decisão explícita.
-```
-
-O agente deve atualizar `.specify/memory/constitution.md` e, se necessário, ajustar `AGENTS.md`.
-
-## Modos De Trabalho Com Spec Kit
-
-Quando o ambiente oferecer seleção de modo pela UI, prefira selecionar o modo antes de enviar o comando Spec Kit. A seleção pela UI é mais forte que uma instrução em texto porque pode persistir objetivo, planejamento ou regras extras entre turnos.
-
-Use esta regra prática:
-
-| Comando | Modo recomendado |
-|---|---|
-| `$speckit-constitution` | Planejamento |
-| `$speckit-specify` | Planejamento |
-| `$speckit-clarify` | Planejamento leve quando houver ambiguidade relevante |
-| `$speckit-checklist` | Normal |
-| `$speckit-plan` | Planejamento |
-| `$speckit-tasks` | Planejamento |
-| `$speckit-analyze` | Normal |
-| `$speckit-implement` | Meta |
-
-No Cursor, use os mesmos critérios trocando `$speckit-*` por `/speckit-*`.
-
-Use **modo planejamento** para fases que tomam decisões ou produzem artefatos de projeto. Durante planejamento, o agente deve entender contexto, riscos, contratos sensíveis e decisões pendentes antes de escrever spec, plano ou tarefas. Não deve implementar código.
-
-Use **modo meta** principalmente em `$speckit-implement`, quando a implementação for longa ou sensível. O objetivo é evitar encerramento cedo demais: o agente deve manter a implementação ativa até concluir as tarefas, revisar o diff, validar o que for possível e reportar pendências.
-
-Se você esquecer de selecionar o modo pela UI, o fallback automático fica em `AGENTS.md`: durante `$speckit-implement`, o agente deve agir em modo meta; durante spec, plano e tasks, deve agir em modo planejamento.
-
-## Fluxo Para Adicionar Um Recurso Ao Firmware
-
-Use este fluxo para novos recursos: Wi-Fi, BLE/Blufi, MQTT, OTA, NVS, sensores, drivers, comandos remotos, diagnóstico, áudio, etc.
-
-### 1. Especificar
-
-```text
-$speckit-specify
-```
-
-Descreva o recurso pelo comportamento esperado, não pela implementação. Exemplo:
-
-```text
-Adicionar leitura de sensor I2C de temperatura. O firmware deve publicar a temperatura no MQTT a cada 60 segundos, preservar tópicos existentes, validar falhas de I2C, gerar diagnóstico estruturado e não alterar pinagem sem decisão explícita.
-```
-
-### 2. Esclarecer
-
-```text
-$speckit-clarify
-```
-
-Responda às perguntas do agente. Para firmware, esclareça principalmente:
-
-- pinagem;
-- frequência I2C/SPI/UART;
-- NVS namespace/chaves;
-- tópicos e payloads MQTT;
-- QoS, retain, LWT e keepalive;
-- comportamento offline;
-- diagnóstico esperado;
-- validação em hardware real.
-
-### 3. Checklist
-
-```text
-$speckit-checklist
-```
-
-Peça uma checklist adequada ao risco. Exemplo:
-
-```text
-Gerar checklist para requisitos de firmware ESP-IDF, compatibilidade NVS/MQTT, diagnóstico de campo e validação em hardware real.
-```
-
-### 4. Planejar
-
-```text
-$speckit-plan
-```
-
-O plano deve declarar:
-
-- componentes ESP-IDF/ESP-ADF afetados;
-- fronteiras de arquitetura;
-- tasks FreeRTOS, filas, timers ou event groups;
-- impactos em NVS, MQTT, OTA, TLS, pinagem ou partições;
-- logs e diagnósticos;
-- estratégia de teste;
-- validação em hardware.
-
-### 5. Gerar Tarefas
-
-```text
-$speckit-tasks
-```
-
-As tarefas devem ser pequenas, ordenadas e específicas por arquivo. Se aparecer tarefa vaga, peça ao agente para dividir.
-
-### 6. Implementar
-
-```text
-$speckit-implement
-```
-
-O agente deve implementar somente o que está em `tasks.md`, rodar validações possíveis e reportar:
-
-- arquivos alterados;
-- comandos executados;
-- resultado do build/testes;
-- riscos restantes;
-- validação em hardware pendente.
-
-## Fluxo Para Editar Um Recurso Existente
-
-Use para alterar comportamento já existente: reconexão Wi-Fi, retry MQTT, payload, regra de domínio, diagnóstico, storage, OTA, driver, etc.
-
-Comando inicial:
-
-```text
-$speckit-specify
-```
-
-Descreva três coisas:
-
-- comportamento atual;
-- comportamento desejado;
-- contratos que não podem mudar.
-
-Exemplo:
-
-```text
-Editar o recurso MQTT existente para publicar diagnóstico de falha de Wi-Fi. Preservar tópicos existentes, payloads atuais, QoS, retain, LWT, keepalive e compatibilidade com dispositivos já provisionados. Se for necessário novo payload, documentar versionamento e migração antes de implementar.
-```
-
-Depois siga:
-
-```text
-$speckit-clarify
-$speckit-plan
-$speckit-tasks
-$speckit-implement
-```
-
-O agente deve mapear o código existente, encontrar contratos sensíveis, implementar a menor alteração correta e rodar `idf.py build`.
-
-## Fluxo Para Refatorar Um Projeto Existente
-
-Use para melhorar arquitetura sem mudar comportamento externo.
-
-Comando inicial:
-
-```text
-$speckit-specify
-```
-
-Descreva a refatoração como preservação de comportamento:
-
-```text
-Refatorar o firmware existente sem alterar comportamento externo. Preservar pinagem, partições, NVS, tópicos MQTT, payloads, QoS, TLS, OTA e provisionamento. Separar callbacks de Wi-Fi/MQTT/NVS/GPIO em componentes menores, mantendo build verde e logs equivalentes ou melhores.
-```
-
-Depois siga:
-
-```text
-$speckit-clarify
-$speckit-plan
-$speckit-tasks
-$speckit-implement
-```
-
-Boas refatorações para pedir:
-
-- extrair parsing para `protocol`;
-- isolar NVS em `storage`;
-- isolar GPIO/sensores em `drivers`;
-- mover lógica pesada de callbacks para tasks;
-- tornar state machines explícitas;
-- substituir `sprintf` por `snprintf`;
-- melhorar logs e diagnósticos;
-- reduzir acoplamento sem criar abstrações vazias.
-
-Não misture refatoração com mudança funcional sem explicitar isso na spec.
-
-## Fluxo Para Áudio ESP-ADF
-
-Quando envolver áudio, comece declarando:
-
-```text
-$esp-adf
-```
-
-Depois use o fluxo Spec Kit:
-
-```text
-$speckit-specify
-$speckit-clarify
-$speckit-plan
-$speckit-tasks
-$speckit-implement
-```
-
-Na especificação de áudio, declare:
-
-- fonte de áudio;
-- destino de áudio;
-- codec;
-- board;
-- MCLK, BCLK, LRCLK/WS, DIN e DOUT;
-- PA enable, mute e reset;
-- sample rate, bits e canais;
-- comportamento play/pause/resume/stop;
-- comportamento offline;
-- falhas de rede, decoder, I2S e codec;
-- estratégia de cleanup/restart;
-- validação em hardware real.
-
-Não altere codec, I2S, board config, pipeline ou ordem dos elementos apenas para compilar.
-
-## Pedir Commit E Push
-
-Quando quiser publicar:
-
-```text
-Faça commit e push das alterações.
-```
-
-Ou seja mais específico:
-
-```text
-Faça commit e push apenas das alterações do README.
-Mensagem: docs: simplify template workflow
-```
-
-O agente deve revisar `git status`, evitar incluir arquivos fora do escopo, commitar, pushar e informar o hash.
-
-## Validação Esperada
-
-O agente deve rodar:
-
-- `git diff --check` para alterações de texto/código;
-- `idf.py build` para alterações de firmware;
-- `idf.py size` quando tamanho, memória, partição, OTA ou áudio forem afetados;
-- validações específicas de scripts ou skills quando o template for alterado.
-
-Se alguma validação não puder ser executada, o agente deve dizer o motivo.
-
-## Operações Que Exigem Pedido Explícito
-
-O agente não deve executar sem autorização clara:
-
-```text
-idf.py flash
-idf.py erase_flash
-operações destrutivas de NVS
-alterações destrutivas em dispositivo real
-```
-
-Também não deve alterar sem spec/plano/tarefas:
-
-- pinagem GPIO;
-- função elétrica dos pinos;
-- tabela de partições;
-- layout e chaves NVS;
-- tópicos/payloads MQTT;
-- QoS, retain, LWT ou keepalive;
-- TLS, certificados, chaves ou credenciais;
-- estratégia OTA;
-- codec, I2S, board config ou pipeline de áudio.
-
-## Atualizar O Spec Kit Do Template
-
-Peça ao agente:
-
-```text
-Atualize o GitHub Spec Kit deste template, preserve suporte Windows/Linux/macOS e valide as skills.
-```
-
-O agente deve usar o inicializador oficial do Spec Kit, revisar o diff, preservar scripts Bash e PowerShell, ajustar skills se necessário, validar e só então commitar/pushar quando solicitado.

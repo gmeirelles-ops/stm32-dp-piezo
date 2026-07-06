@@ -40,7 +40,15 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+For stm32-dp-piezo features, verify:
+
+- [ ] TIM1 complementary PWM (`CH1`/`CH1N`) and BDTR dead-time (200–500 ns) match constitution
+- [ ] Safe boot sequence order preserved: GPIO safe → 64 MHz clock → TIM1 configured but off → soft-start → super-loop
+- [ ] Soft-start duty ramp (MUST) completes before 50% steady-state
+- [ ] Resonance frequency 40 kHz and `ARR`/`CCR1` values documented with derivation from 64 MHz sysclk
+- [ ] No GPIO pinout or electrical-function change without approved spec/plan/tasks
+- [ ] Hardware validation steps defined: vibration amplitude, supply current, no power-on snap
+- [ ] v1 has no UART/comms unless explicitly scoped as a new feature with constitution amendment
 
 ## Project Structure
 

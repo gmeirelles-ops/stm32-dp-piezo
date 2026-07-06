@@ -1,0 +1,9 @@
+# OpenOCD flash for STM32G030F6Px via ST-Link V2
+source [find interface/stlink.cfg]
+transport select hla_swd
+source [find target/stm32g0x.cfg]
+
+# Reset and halt before programming
+reset_config srst_only srst_nogate connect_assert_srst
+
+program ${FLASH_IMAGE} verify reset exit 0x08000000

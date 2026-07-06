@@ -2,7 +2,7 @@
 alwaysApply: true
 ---
 
-Read `AGENTS.md` before planning or editing. It is the project policy for ESP32 firmware, ESP-IDF/ESP-ADF, Spec Kit workflow, hardware contracts, diagnostics and validation.
+Read `AGENTS.md` before planning or editing. It is the project policy for STM32 firmware (STM32Cube HAL), Spec Kit workflow, hardware contracts, diagnostics and validation.
 
 In Cursor, use `/speckit-*` commands for Spec Kit phases. Preserve compatibility with Codex skills in `.agents/skills/`.
 

@@ -13,11 +13,20 @@ __pycache__/
 .venv/
 venv/
 
-# ESP-IDF build artifacts
+# ESP-IDF build artifacts (template legacy — not used for STM32G030)
 build/
+build-stm/
 managed_components/
 sdkconfig
 sdkconfig.old
+
+# STM32 / Cube build artifacts
+sdk/stm32-dp-piezo/out/
+sdk/stm32-dp-piezo/build/
+STM32Cube*/
+*.o
+*.d
+*.lst
 *.elf
 *.bin
 *.map

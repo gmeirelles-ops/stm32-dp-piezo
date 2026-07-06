@@ -1,0 +1,6 @@
+add_library(dp_piezo_driver STATIC piezo_driver.c)
+target_include_directories(dp_piezo_driver PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(dp_piezo_driver PUBLIC dp_piezo_domain dp_piezo_platform)
+if(DP_PIEZO_PLATFORM_STM32)
+    target_link_libraries(dp_piezo_driver PUBLIC stm32cube)
+endif()

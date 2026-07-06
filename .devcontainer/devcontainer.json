@@ -1,0 +1,33 @@
+{
+    "name": "STM32 Dev Environment",
+    "image": "stm32-env:latest",
+    "remoteUser": "devuser",
+    "workspaceFolder": "/app",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind",
+    "runArgs": [
+        "--privileged",
+        "--hostname", "stm32",
+        "-v", "/dev/bus/usb:/dev/bus/usb",
+        "--group-add", "plugdev",
+        "--group-add", "dialout"
+    ],
+    "postStartCommand": "bash /app/scripts/usb-stlink-perms.sh || true",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "llvm-vs-code-extensions.vscode-clangd",
+                "ms-vscode.cmake-tools",
+                "marus25.cortex-debug"
+            ],
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "bash",
+                "clangd.arguments": [
+                    "--compile-commands-dir=${workspaceFolder}/build",
+                    "--query-driver=/usr/bin/arm-none-eabi-gcc*",
+                    "--background-index",
+                    "--header-insertion=never"
+                ]
+            }
+        }
+    }
+}

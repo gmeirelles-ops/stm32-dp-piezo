@@ -1,8 +1,22 @@
 # AGENTS.md
 
+## Plataforma stm32-dp-piezo
+
+Este produto usa o MCU **STM32G030F6Px** conforme hardware `hw-dp-piezo/04. Projeto/ST` —
+**não ESP32**. A constituição em `.specify/memory/constitution.md` é a fonte de verdade
+para pinagem, periféricos e contratos de hardware.
+
+O scaffold **não implementa firmware de aplicação** ainda. Build de dispositivo depende de
+export STM32CubeMX em `sdk/stm32-dp-piezo/`. Regras ESP-IDF/ESP-ADF abaixo são legado do
+template e aplicam-se apenas se o projeto passar a incluir componente ESP32 no futuro.
+
 ## Projeto
 
-Este repositório contém firmware IoT em C/C++ para dispositivos ESP32-family usando ESP-IDF e, quando aplicável, ESP-ADF.
+**stm32-dp-piezo** — firmware em C/C++ para o produto dp-piezo (STM32G030G0 + STM32Cube HAL).
+
+- Target: `STM32G030F6Px` (Cortex-M0+)
+- Framework: STM32CubeG0 / HAL, build com `arm-none-eabi-gcc`
+- Estado atual: scaffold de repositório pronto; firmware de aplicação **não implementado**
 
 O objetivo principal é manter firmware confiável em hardware real, diagnosticável em campo, seguro, testável e compatível com dispositivos já provisionados.
 
@@ -799,6 +813,13 @@ Ao terminar uma alteração, responder com:
 - pontos que exigem teste em hardware real
 
 <!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
+Constitution v1.1.0 — autonomous piezo driver ("Ligou, Tocou").
+
+- Active feature: `specs/001-piezo-autonomous-driver/spec.md`
+- Plan: `specs/001-piezo-autonomous-driver/plan.md`
+- Tasks: `specs/001-piezo-autonomous-driver/tasks.md` (20/23 done; T009/T020/T021/T023 pending)
+- Implementation: `components/drivers/piezo/`, `components/platform/stm32g0/`, `main/main.c`
+- Hardware (ST): PWM.CH1P=PA8, PWM.CH1N=PA7 → RZ7899-MS; +24 V; 40 kHz TIM1
+- Build (stub): `cmake -B build -S . && cmake --build build`
+- Blockers: STM32CubeMX export → `sdk/stm32-dp-piezo/`; hardware validation requires flash authorization
 <!-- SPECKIT END -->
